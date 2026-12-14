@@ -1,0 +1,9 @@
+{% extends "layout_app.html" %}
+{% block title %}Payments and Receipts{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Payments and Receipts</h1><p>Your payments and official receipts.</p></div></div>
+<div class="card"><div class="table-wrap"><table class="table table-cards">
+  <thead><tr><th>Receipt no.</th><th>Request</th><th>Document</th><th>Date</th><th>Method</th><th class="num">Amount</th><th></th></tr></thead>
+  <tbody>{% for p in rows %}<tr><td data-label="Receipt no.">{{ p.receipt }}</td><td data-label="Request"><a class="ref" href="{% url 'request_detail' p.ref %}">{{ p.ref }}</a></td><td data-label="Document">{{ p.doc }}</td><td data-label="Date">{{ p.date }}</td><td data-label="Method">{{ p.method }}</td><td data-label="Amount" class="num">PHP {{ p.amount }}.00</td><td><a class="btn outline sm" href="{% url 'student_receipt' p.ref %}">View receipt</a></td></tr>
+  {% empty %}<tr><td colspan="7" class="empty">No payments yet. Payments appear here after the Registrar approves a request and you pay.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

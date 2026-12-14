@@ -1,0 +1,49 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log In | DocuTrack</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'admin/css/docutrack.css' %}">
+</head>
+<body class="dt-login-body">
+<main class="dt-login">
+  <aside class="dt-login-brand">
+    <div class="dt-login-logo"><img src="{% static 'img/logo-512.png' %}" alt=""></div>
+    <p class="dt-login-name">DOCUTRACK</p>
+  </aside>
+  <section class="dt-login-panel">
+    <div class="dt-login-card">
+      <h1>Admin Log In</h1>
+      {% if form.non_field_errors %}{% for error in form.non_field_errors %}<p class="dt-login-error" role="alert">{{ error }}</p>{% endfor %}
+      {% elif form.errors %}<p class="dt-login-error" role="alert">Please correct the error below.</p>{% endif %}
+      {% if user.is_authenticated %}<p class="dt-login-error" role="alert">You are signed in as {{ username }}, but this account cannot open this page. Log in with a different account.</p>{% endif %}
+      <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="dt-field"><label for="id_username">Username</label>{{ form.username }}</div>
+        <div class="dt-field dt-pw"><label for="id_password">Password</label>{{ form.password }}
+          <button type="button" class="dt-eye" data-dt-eye aria-label="Show password">
+            <svg class="on" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9.6 9.6 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 004.2 4.2"/></svg>
+          </button>
+        </div>
+        <button type="submit" class="dt-login-btn">Log in</button>
+        <p class="dt-login-link"><a href="{% url 'password_change' %}">Forgot Password?</a></p>
+      </form>
+      <p class="dt-login-fine">Administrator access only. Accounts are created by the school administrator. By logging in you agree to the <a href="{% url 'privacy' %}">Privacy Notice</a>.</p>
+    </div>
+  </section>
+</main>
+<script>
+document.querySelectorAll('[data-dt-eye]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var i = b.parentElement.querySelector('input'), show = i.type === 'password';
+    i.type = show ? 'text' : 'password';
+    b.classList.toggle('is-on', show);
+    b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+});
+</script>
+</body>
+</html>

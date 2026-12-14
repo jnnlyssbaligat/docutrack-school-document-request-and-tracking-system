@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px 12px;background:#fff7e8;color:#241a1a;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #e8d6bd;border-collapse:collapse;">
+            <tr>
+              <td style="padding:28px 32px 22px;text-align:center;border-top:5px solid #7d1717;">
+                <div style="font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:bold;letter-spacing:1px;color:#7d1717;">{{ system_name }}</div>
+                <div style="padding-top:8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#78625d;">{% if office_name %}{{ office_name }}{% else %}Office of the Registrar{% endif %}</div>              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 32px;">
+                <div style="height:1px;background:#a31313;font-size:1px;line-height:1px;">&nbsp;</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px 32px 32px;">
+                {% block content %}{% endblock %}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 32px;border-top:1px solid #eadfce;text-align:center;color:#78625d;font-size:12px;line-height:1.6;">
+                This is an automated message from DOCUTRACK. Please do not reply to this email.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

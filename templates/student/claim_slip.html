@@ -1,0 +1,13 @@
+{% extends "layout_app.html" %}{% load static %}
+{% block title %}Claim Slip{% endblock %}
+{% block content %}
+<div class="page-head no-print"><div><h1>Digital claim slip</h1><p>Present this slip and a valid ID at the Registrar's Office.</p></div>
+  <div class="actions"><button class="btn" data-print>Print claim slip</button><a class="btn outline" href="{% url 'request_detail' r.ref %}">Back to request</a></div></div>
+<div class="paper">
+  <div class="letterhead"><img src="{% static 'img/logo-512.png' %}" alt=""><small>DOCUTRACK &middot; {{ CONTACT.office }}</small><h2>Claim Slip</h2></div>
+  <p class="center muted small" style="margin:0">Claim code (reference number)</p>
+  <div class="big-code">{{ r.ref }}</div>
+  <dl class="kv"><dt>Name</dt><dd>{{ r.who }}</dd><dt>School ID</dt><dd>{{ r.who_id }}</dd><dt>Document</dt><dd>{{ r.doc }}</dd><dt>Purpose</dt><dd>{{ r.purpose }}</dd><dt>Status</dt><dd>Ready for Release</dd></dl>
+  <div class="foot">Bring a valid ID. The Registrar will check this code before releasing the document.</div>
+</div>
+{% endblock %}

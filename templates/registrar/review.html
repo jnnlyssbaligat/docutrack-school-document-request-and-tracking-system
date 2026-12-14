@@ -1,0 +1,47 @@
+{% extends "layout_app.html" %}{% load portal_tags %}
+{% block title %}Review {{ r.ref }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'queue' %}">Request Queue</a> / {{ r.ref }}</div>
+<div class="page-head"><div><h1>{{ r.doc }}</h1><p>Reference no. <strong>{{ r.ref }}</strong> &nbsp; {% status_chip r.status %}</p></div>
+  <div class="actions">
+    {% if r.status == "Pending" %}
+      <button class="btn danger" data-open="#status-modal" data-mode="needs">Needs Additional Requirements</button>
+      <button class="btn" data-open="#status-modal" data-mode="approve">Approve request</button>
+    {% elif r.status == "Processing" %}<button class="btn" data-open="#status-modal" data-mode="ready">Mark Ready for Release</button>
+    {% elif r.status == "Ready for Release" %}<a class="btn" href="{% url 'release_desk' %}?ref={{ r.ref }}">Go to Release Desk</a>{% endif %}
+  </div></div>
+<div class="card mb"><h2>Progress</h2>{% include "partials/tracker.html" with step=r.step status=r.status %}</div>
+<div class="grid g-main">
+  <div class="grid" style="align-content:start">
+    <div class="card requestor-card"><h2>Requestor</h2><dl class="kv"><dt>Name</dt><dd>{{ r.who }} <span class="tag">{{ r.kind }}</span></dd><dt>School ID</dt><dd>{{ r.who_id }}</dd><dt>Program / level</dt><dd>{{ r.program|default:"—" }}</dd>{% if r.last_school_year and r.kind == "Alumni" %}<dt>Last school year</dt><dd>{{ r.last_school_year }}</dd>{% endif %}<dt>Email</dt><dd>{{ r.email }}</dd><dt>Mobile</dt><dd>{{ r.mobile }}</dd></dl></div>
+    <div class="card"><h2>Request details</h2><dl class="kv"><dt>Document</dt><dd>{{ r.doc }}</dd><dt>Purpose</dt><dd>{{ r.purpose }}</dd><dt>Date filed</dt><dd>{{ r.filed }}</dd><dt>Expedited</dt><dd>{% if r.expedited %}Yes{% else %}No{% endif %}</dd><dt>Fee</dt><dd>PHP {{ r.fee }}.00</dd>{% if r.due %}<dt>Payment due</dt><dd>{{ r.due }}</dd>{% endif %}{% if r.payment %}<dt>Paid</dt><dd>{{ r.payment.date }} via {{ r.payment.method }} ({{ r.payment.receipt }})</dd>{% endif %}</dl></div>
+    <div class="card"><h2>Uploaded requirements</h2>
+      <ul class="list-plain">{% for u in r.uploads %}<li><span>{{ u.req }}<br><span class="small muted">{{ u.filename }}</span></span><span class="actions"><span class="chip ready">Uploaded</span><a class="btn outline sm" href="{% url 'download_file' r.ref u.idx %}" target="_blank" rel="noopener">View file</a></span></li>{% empty %}<li class="muted">No files uploaded.</li>{% endfor %}</ul></div>
+  </div>
+  <div class="grid" style="align-content:start">
+    <div class="card"><h2>Comment to requestor</h2>{% if r.remarks %}<p>{{ r.remarks }}</p>{% else %}<p class="muted">No comment yet. Add one when you update the status.</p>{% endif %}</div>
+    <div class="card"><h2>Audit trail</h2><ul class="timeline">{% for e in r.events %}<li>{{ e.text }}<small>{{ e.actor }} &middot; {{ e.when }}</small></li>{% endfor %}</ul>
+      <p class="small muted">Every action is recorded and cannot be edited.</p></div>
+  </div>
+</div>
+
+{% if r.status == "Pending" or r.status == "Processing" %}
+<div class="modal-bg" id="status-modal" role="dialog" aria-modal="true" aria-labelledby="s-t"><div class="modal">
+  <form id="status-form" method="post" action="{% url 'update_status' r.ref %}">{% csrf_token %}
+  <header><h3 id="s-t">Update status</h3></header>
+  <div class="body">
+    <div class="field"><label for="newstatus">New status</label>
+      <select id="newstatus" name="action">
+        {% if r.status == "Pending" %}<option value="approve">To Pay (approve)</option><option value="needs">Needs Additional Requirements</option>{% else %}<option value="ready">Ready for Release</option>{% endif %}
+      </select></div>
+    {% if r.status == "Pending" %}
+    <div class="field" id="flag-box" hidden><label>Which requirements need to be uploaded again?</label>
+      <div class="flag-list">{% for u in r.uploads %}<label class="check"><input type="checkbox" name="flagged" value="{{ u.req }}"><span>{{ u.req }}</span></label>{% endfor %}</div></div>
+    {% endif %}
+    <div class="field"><label for="cmt">Comment to the requestor <span id="cmt-req" class="req" hidden>*</span></label><textarea id="cmt" name="comment" maxlength="300" placeholder="Example: Please upload a clearer copy of your ID."></textarea></div>
+    <p class="small muted" style="margin:0">The requestor is notified by email and SMS.</p>
+  </div>
+  <footer><button type="button" class="btn outline" data-close>Cancel</button><button type="submit" class="btn">Save and notify</button></footer></form>
+</div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+<h1 class="{% if not ME %}sm{% endif %}" {% if ME %}style="margin-bottom:.5rem"{% endif %}>{% if ME %}Change Password{% else %}Forgot Password{% endif %}</h1>
+<p class="muted small" style="{% if not ME %}text-align:center{% endif %}">For your security, we send a one-time password (OTP) to your registered email before you can set a new password.</p>
+<div class="steps" style="margin-top:1rem">
+  <div class="{% if step == 0 %}active{% else %}done{% endif %}">Request code</div>
+  <div class="{% if step == 1 %}active{% elif step > 1 %}done{% endif %}">Enter OTP</div>
+  <div class="{% if step == 2 %}active{% endif %}">New password</div>
+</div>
+{% if error %}<div class="alert danger" role="alert">{{ error }}</div>{% endif %}
+{% include "partials/flash.html" %}
+
+{% if step == 0 %}
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="send">
+  {% if ME %}
+    <div class="field"><label>Registered email</label><input type="email" value="{{ email_hint }}" readonly><div class="hint">The code is sent to this address.</div></div>
+  {% else %}
+    <div class="field"><label for="ident">Username or registered email</label><input type="text" id="ident" name="identifier" autocomplete="username" autocapitalize="none" required autofocus></div>
+  {% endif %}
+  <div class="actions"><button class="btn pill" type="submit">Send OTP</button><a class="btn outline pill" href="{{ cancel_url }}">Cancel</a></div>
+</form>
+
+{% elif step == 1 %}
+<div class="alert info small"><b>Code sent</b>If the account exists, a 6-digit code was sent to {{ state.hint }}. It is valid for a limited time and can be used once.</div>
+<form method="post" id="otp-form">{% csrf_token %}<input type="hidden" name="action" value="verify">
+  <div class="field"><label>6-digit code</label>
+    <div class="otp" data-otp>{% for i in "012345" %}<input type="text" name="d{{ i }}" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code" aria-label="Digit {{ forloop.counter }}" required {% if forloop.first %}autofocus{% endif %}>{% endfor %}</div></div>
+  <div class="actions"><button class="btn pill" type="submit">Verify code</button><a class="btn outline pill" href="?restart=1">Start over</a></div>
+</form>
+<form method="post" class="mt small">{% csrf_token %}<input type="hidden" name="action" value="send">
+  Did not get it? <button class="linklike" type="submit">Send a new code</button></form>
+
+{% else %}
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="save">
+  <div class="field"><label for="np1">New password</label>
+    <div class="pw"><input type="password" id="np1" name="password" autocomplete="new-password" minlength="8" required autofocus>{% include "partials/eye.html" %}</div>
+    <div class="hint">At least 8 characters. Do not reuse an old password.</div></div>
+  <div class="field"><label for="np2">Confirm new password</label>
+    <div class="pw"><input type="password" id="np2" name="confirm" autocomplete="new-password" minlength="8" required>{% include "partials/eye.html" %}</div></div>
+  <button class="btn pill" type="submit">Save new password</button>
+</form>
+{% endif %}

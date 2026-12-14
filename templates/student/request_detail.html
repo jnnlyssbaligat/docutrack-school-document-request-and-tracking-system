@@ -1,0 +1,45 @@
+{% extends "layout_app.html" %}{% load portal_tags %}
+{% block title %}Request {{ r.ref }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'my_requests' %}">My Requests</a> / {{ r.ref }}</div>
+<div class="page-head"><div><h1>{{ r.doc }}</h1><p>Reference no. <strong>{{ r.ref }}</strong> &nbsp; {% status_chip r.status %}</p></div>
+  <div class="actions">
+    {% if r.status == "To Pay" %}<a class="btn" href="{% url 'payment' r.ref %}">Pay now</a>{% endif %}
+    {% if r.status == "Needs Additional Requirements" %}<a class="btn" href="{% url 'upload_more' r.ref %}">Upload requirements</a>{% endif %}
+    {% if r.status == "Ready for Release" %}<a class="btn" href="{% url 'claim_slip' r.ref %}">View claim slip</a>{% endif %}
+    {% if r.payment %}<a class="btn outline" href="{% url 'student_receipt' r.ref %}">View receipt</a>{% endif %}
+    {% if r.status == "Pending" or r.status == "To Pay" or r.status == "Needs Additional Requirements" %}<button class="btn danger" data-open="#cancel-modal">Cancel request</button>{% endif %}
+  </div></div>
+
+<div class="card mb"><h2>Progress</h2>{% include "partials/tracker.html" with step=r.step status=r.status %}</div>
+{% if r.status == "To Pay" %}<div class="alert info"><b>Pay by {{ r.due }} ({{ r.days_left }} day{{ r.days_left|pluralize }} left)</b>Unpaid requests are cancelled automatically after 7 days.</div>{% endif %}
+
+<div class="grid g-main">
+  <div class="grid" style="align-content:start">
+    <div class="card"><h2>Request details</h2>
+      <dl class="kv"><dt>Document</dt><dd>{{ r.doc }}</dd><dt>Purpose</dt><dd>{{ r.purpose }}</dd><dt>Date filed</dt><dd>{{ r.filed }}</dd>
+        <dt>Expedited</dt><dd>{% if r.expedited %}Yes{% else %}No{% endif %}</dd><dt>Fee</dt><dd>PHP {{ r.fee }}.00</dd></dl></div>
+    <div class="card"><h2>Registrar's comment</h2>
+      {% if r.remarks %}<p>{{ r.remarks }}</p>{% else %}<p class="muted">No comments yet.</p>{% endif %}</div>
+    <div class="card"><h2>Uploaded requirements</h2>
+      <ul class="list-plain">{% for u in r.uploads %}<li><span>{{ u.req }}<br><span class="small muted">{{ u.filename }}</span></span><span class="actions">{% if u.req in r.flagged and r.status == "Needs Additional Requirements" %}<span class="chip needs">Please re-upload</span>{% else %}<span class="chip ready">Uploaded</span>{% endif %}<a class="btn outline sm" href="{% url 'download_file' r.ref u.idx %}" target="_blank" rel="noopener">View</a></span></li>{% empty %}<li class="muted">No files uploaded.</li>{% endfor %}</ul></div>
+  </div>
+  <div class="card" style="align-self:start"><h2>History</h2>
+    <ul class="timeline">
+      {% for e in r.events %}<li>{{ e.text }}<small>{{ e.actor }} &middot; {{ e.when }}</small></li>{% endfor %}
+    </ul>
+    <p class="small muted">An email and SMS are sent at each status change.</p>
+  </div>
+</div>
+
+{% if r.status == "Pending" or r.status == "To Pay" or r.status == "Needs Additional Requirements" %}
+<div class="modal-bg" id="cancel-modal" role="dialog" aria-modal="true" aria-labelledby="c-t"><div class="modal">
+  <form method="post" action="{% url 'cancel_request' r.ref %}">{% csrf_token %}
+  <header><h3 id="c-t">Cancel this request?</h3></header>
+  <div class="body"><p>{{ r.doc }} ({{ r.ref }}) will be cancelled. You cannot undo this, but you may file a new request.</p>
+    <div class="field"><label for="why">Reason (optional)</label><textarea id="why" name="reason" maxlength="300"></textarea></div></div>
+  <footer><button type="button" class="btn outline" data-close>Keep request</button><button type="submit" class="btn danger">Yes, cancel request</button></footer>
+  </form>
+</div></div>
+{% endif %}
+{% endblock %}

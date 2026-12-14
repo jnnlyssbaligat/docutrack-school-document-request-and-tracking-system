@@ -1,0 +1,33 @@
+{% extends "layout_app.html" %}{% load portal_tags %}
+{% block title %}Release Desk{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Release Desk</h1><p>Enter the reference number on the claim slip to confirm the correct document goes to the correct person.</p></div></div>
+<div class="card mb">
+  <form method="get" class="filters" style="margin:0"><div class="field" style="flex:1;min-width:240px"><label for="ref">Reference number</label><input type="search" id="ref" name="ref" value="{{ q }}" placeholder="Example: REQ-2026-000102"></div><div class="field" style="align-self:end"><button class="btn">Find request</button></div></form>
+</div>
+{% if q %}
+  {% if found %}
+  <div class="card mb">
+    <div class="card-head"><h2>{{ found.ref }}</h2>{% status_chip found.status %}</div>
+    <dl class="kv"><dt>Requester</dt><dd>{{ found.who }} ({{ found.who_id }})</dd><dt>Document</dt><dd>{{ found.doc }}</dd><dt>Purpose</dt><dd>{{ found.purpose }}</dd></dl>
+    {% if found.status == "Ready for Release" %}
+      <form method="post" action="{% url 'release_confirm' %}" id="release-form">{% csrf_token %}<input type="hidden" name="ref" value="{{ found.ref }}">
+        <div class="alert warn mt"><b>Check before releasing</b>Ask the person for a valid ID and make sure the name matches.</div>
+        <label class="check"><input type="checkbox" name="id_checked" value="1" id="id-checked"><span>I checked the valid ID and the name matches the request.</span></label>
+        <button type="button" class="btn" id="release-btn" data-open="#release-modal" disabled>Confirm release</button>
+      </form>
+    {% else %}<div class="alert danger mt" style="margin-bottom:0"><b>Not ready for release</b>This request is {{ found.status }}.</div>{% endif %}
+  </div>
+  {% else %}<div class="alert danger"><b>No request found</b>Check the reference number and try again.</div>{% endif %}
+{% endif %}
+<div class="card"><h2>Ready for release</h2>
+  <div class="table-wrap"><table class="table table-cards"><thead><tr><th>Reference</th><th>Requester</th><th>Document</th><th></th></tr></thead><tbody>
+  {% for r in ready %}<tr><td data-label="Reference"><strong>{{ r.ref }}</strong></td><td data-label="Requester">{{ r.who }}</td><td data-label="Document">{{ r.doc }}</td><td><a class="btn outline sm" href="?ref={{ r.ref }}">Select</a></td></tr>
+  {% empty %}<tr><td colspan="4" class="empty">Nothing is waiting to be claimed.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% if found and found.status == "Ready for Release" %}
+<div class="modal-bg" id="release-modal" role="dialog" aria-modal="true" aria-labelledby="r-t"><div class="modal">
+  <header><h3 id="r-t">Confirm release?</h3></header><div class="body"><p>{{ found.ref }} will be marked <strong>Released</strong> and the requester will be notified by email and SMS.</p></div>
+  <footer><button type="button" class="btn outline" data-close>Cancel</button><button type="submit" form="release-form" class="btn">Yes, mark as Released</button></footer></div></div>
+{% endif %}
+{% endblock %}

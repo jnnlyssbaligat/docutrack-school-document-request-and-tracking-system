@@ -1,0 +1,24 @@
+{% extends LAYOUT %}
+{% block title %}Help / FAQ{% endblock %}
+{% block content %}
+<div {% if not ME %}class="public-main"{% endif %} style="max-width:860px">
+  {% include "partials/back.html" %}
+  <h1>Help / FAQ</h1>
+  <p class="muted mb">Answers to common questions about requesting and claiming documents.</p>
+  <div class="alert info"><b>Request status guide</b>
+    <div class="status-guide">
+      <div><span class="chip pending">Pending</span> waiting for review</div>
+      <div><span class="chip needs">Needs Additional Requirements</span> something is missing</div>
+      <div><span class="chip topay">To Pay</span> approved, pay within 7 days</div>
+      <div><span class="chip processing">Processing</span> paid, being prepared</div>
+      <div><span class="chip ready">Ready for Release</span> claim slip available</div>
+      <div><span class="chip released">Released</span> claimed</div>
+      <div><span class="chip cancelled">Cancelled</span> request cancelled</div>
+    </div></div>
+  {% for cat, items in faqs %}
+    <h2 class="mt2">{{ cat }}</h2>
+    <div class="faq">{% for q, a in items %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>
+  {% endfor %}
+  <p class="mt2 muted">Still need help? Visit or contact the {{ CONTACT.office }} of {{ INSTITUTION_NAME }} at <a href="mailto:{{ CONTACT.email }}">{{ CONTACT.email }}</a>.</p>
+</div>
+{% endblock %}

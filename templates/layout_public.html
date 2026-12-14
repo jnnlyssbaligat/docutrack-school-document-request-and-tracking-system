@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load static %}
+{% block body %}
+<header class="topbar {% block topclass %}{% endblock %}">
+<a class="brand" href="{% url 'landing' %}"><img src="{% static 'img/logo-512.png' %}" alt=""><div><b>{{ SYSTEM_NAME }}</b></div></a>  <div class="grow"></div>
+  <nav class="topnav" aria-label="Main">
+    <a href="{% url 'help' %}">Help / FAQ</a>
+    <a href="{% url 'privacy' %}">Privacy Notice</a>
+    {% block topcta %}{% if ME %}<a class="btn cream sm pill" href="{{ HOME_URL }}">My Dashboard</a>{% else %}<a class="btn cream sm pill" href="{% url 'login' %}">Log In</a>{% endif %}{% endblock %}
+  </nav>
+</header>
+<main id="main">{% block content %}{% endblock %}</main>
+{% include "partials/footer.html" %}
+{% endblock %}

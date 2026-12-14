@@ -1,0 +1,16 @@
+{% extends "layout_app.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My Profile</h1><p>Your details are managed by the Registrar's Office.</p></div></div>
+<div class="grid g-main">
+  <div class="card"><h2>Account details</h2>
+    <dl class="kv"><dt>Full name</dt><dd>{{ ME.name }}</dd><dt>School ID</dt><dd>{{ ME.school_id }}</dd><dt>Role</dt><dd>{{ ME.kind }}</dd><dt>Program</dt><dd>{{ ME.program }}</dd>{% if ME.last_school_year %}<dt>Last school year</dt><dd>{{ ME.last_school_year }}</dd>{% endif %}<dt>Email</dt><dd>{{ ME.email }}</dd><dt>Institution</dt><dd>{{ INSTITUTION_NAME }}</dd></dl>
+    <form method="post" class="mt">{% csrf_token %}
+      <div class="field"><label for="mobile">Mobile number for SMS</label><input type="tel" id="mobile" name="mobile" value="{{ ME.mobile }}" autocomplete="tel" placeholder="0917 123 4567" maxlength="24" required><div class="hint">Enter a Philippine mobile number or an international number. This is used for request confirmation SMS.</div></div>
+      {% if error %}<div class="alert danger" role="alert">{{ error }}</div>{% endif %}
+      <button class="btn" type="submit">Save mobile number</button>
+    </form>
+  </div>
+  <div class="card" style="align-self:start"><h2>Security</h2><p class="small">Changing your password needs a one-time password (OTP) sent to your email.</p><a class="btn block" href="{% url 'password_change' %}">Change password</a></div>
+</div>
+{% endblock %}

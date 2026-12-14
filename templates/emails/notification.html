@@ -1,0 +1,11 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<div style="font-size:15px;line-height:1.7;">Hello {{ recipient_name }},</div>
+<div style="padding-top:8px;color:#554642;font-size:14px;line-height:1.7;">{{ message }}</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:22px;background:#fff8ee;border-left:4px solid #8a1b1b;border-collapse:collapse;">
+  <tr><td style="padding:15px 18px;color:#78625d;font-size:13px;">REQUEST STATUS</td><td align="right" style="padding:15px 18px;color:#7d1717;font-size:15px;font-weight:bold;">{{ status }}</td></tr>
+</table>
+<div style="padding-top:18px;color:#78625d;font-size:13px;">Reference number</div>
+<div style="padding-top:4px;font-size:17px;font-weight:bold;letter-spacing:1px;">{{ request_ref }}</div>
+<div style="padding-top:20px;color:#554642;font-size:14px;line-height:1.7;">Sign in to DocuTrack to view the latest details about your request.</div>
+{% endblock %}

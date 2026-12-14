@@ -1,0 +1,24 @@
+{% extends "layout_app.html" %}{% load portal_tags %}
+{% block title %}Registrar Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Registrar Dashboard</h1><p>Overview of the requests of {{ INSTITUTION_NAME }}.</p></div><div class="actions"><a class="btn" href="{% url 'queue' %}">Open request queue</a></div></div>
+<div class="grid g4 keep2 mb">
+  <a class="stat s-pending" href="{% url 'queue' %}"><b>{{ counts.Pending|default:0 }}</b><span>Pending review</span></a>
+  <a class="stat s-topay" href="{% url 'queue' %}"><b>{{ counts|get_item:"To Pay" }}</b><span>To Pay</span></a>
+  <a class="stat s-processing" href="{% url 'queue' %}"><b>{{ counts.Processing|default:0 }}</b><span>Processing</span></a>
+  <a class="stat s-ready" href="{% url 'release_desk' %}"><b>{{ counts|get_item:"Ready for Release" }}</b><span>Ready for release</span></a>
+</div>
+{% if counts|get_item:"Needs Additional Requirements" %}<div class="alert warn"><b>{{ counts|get_item:"Needs Additional Requirements" }} request{{ counts|get_item:"Needs Additional Requirements"|pluralize }} waiting for the requester's upload</b>These return to Pending as soon as the requester sends the missing files.</div>{% endif %}
+<div class="grid g-main">
+  <div class="card"><div class="card-head"><h2>Needs your review</h2><a class="btn outline sm" href="{% url 'queue' %}">View queue</a></div>
+    {% if pending %}
+    <div class="table-wrap"><table class="table table-cards"><thead><tr><th>Reference</th><th>Requester</th><th>Document</th><th>Filed</th><th></th></tr></thead><tbody>
+    {% for r in pending %}<tr><td data-label="Reference"><a class="ref" href="{% url 'review' r.ref %}">{{ r.ref }}</a></td><td data-label="Requester">{{ r.who }}<span class="tag">{{ r.kind }}</span></td><td data-label="Document">{{ r.doc }}</td><td data-label="Filed">{{ r.filed }}</td><td><a class="btn sm" href="{% url 'review' r.ref %}">Review</a></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty">No requests are waiting for review.</div>{% endif %}</div>
+  <div class="card" style="align-self:start"><h2>Ready for release</h2>
+    {% if ready %}<ul class="list-plain">{% for r in ready %}<li><span><strong>{{ r.ref }}</strong><br><span class="small muted">{{ r.who }} &middot; {{ r.doc }}</span></span></li>{% endfor %}</ul>
+    <a class="btn outline block mt" href="{% url 'release_desk' %}">Open Release Desk</a>
+    {% else %}<p class="muted">Nothing is waiting to be claimed.</p>{% endif %}</div>
+</div>
+{% endblock %}

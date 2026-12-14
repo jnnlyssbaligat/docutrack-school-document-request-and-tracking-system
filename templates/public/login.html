@@ -1,0 +1,22 @@
+{% extends "layout_public.html" %}
+{% block title %}Log In{% endblock %}
+{% block topclass %}overlay{% endblock %}
+{% block topcta %}{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card">
+    <h1>Log In</h1>
+    {% include "partials/flash.html" %}
+    {% if error %}<div class="alert danger" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" novalidate>{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="field"><label for="id_user">Username</label><input type="text" id="id_user" name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></div>
+      <div class="field"><label for="id_pw">Password</label>
+        <div class="pw"><input type="password" id="id_pw" name="password" autocomplete="current-password" required>{% include "partials/eye.html" %}</div></div>
+      <button class="btn main display pill lg" type="submit">Log In</button>
+      <p class="center-link"><a href="{% url 'password_change' %}">Forgot Password?</a></p>
+    </form>
+    <p class="fine">There is no sign-up. Accounts are created by the school administrator. By logging in you agree to the <a href="{% url 'privacy' %}">Privacy Notice</a>.</p>
+  </div>
+</section>
+{% endblock %}

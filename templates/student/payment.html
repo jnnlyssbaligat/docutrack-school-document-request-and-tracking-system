@@ -1,0 +1,23 @@
+{% extends "layout_app.html" %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'my_requests' %}">My Requests</a> / <a href="{% url 'request_detail' r.ref %}">{{ r.ref }}</a> / Payment</div>
+<div class="page-head"><div><h1>Payment</h1><p>{{ r.doc }} &middot; {{ r.ref }}</p></div></div>
+{% if error %}<div class="alert danger" role="alert">{{ error }}</div>{% endif %}
+<div class="grid g-main">
+  <form class="card" method="post" data-methods>{% csrf_token %}
+    <h2>Choose a payment method</h2>
+    {% for m in methods %}
+    <label class="doc-option {% if forloop.first %}selected{% endif %}" style="margin-bottom:.75rem"><div class="top"><span><input type="radio" name="method" value="{{ m }}" {% if forloop.first %}checked{% endif %}>{{ m }}</span></div></label>
+    {% endfor %}
+    <button class="btn block mt" type="submit">Pay PHP {{ r.fee }}.00</button>
+    <p class="small muted mt">After payment, the status becomes <em>Processing</em> and your receipt is issued.</p>
+  </form>
+  <div class="card" style="align-self:start"><h2>Summary</h2>
+    <div class="kv-row"><span>{{ r.doc }}</span><span>PHP {{ r.base_fee }}.00</span></div>
+    {% if r.expedited %}<div class="kv-row"><span>Expedited fee</span><span>PHP {{ r.expedited_fee }}.00</span></div>{% endif %}
+    <div class="kv-row total"><span>Total</span><span>PHP {{ r.fee }}.00</span></div>
+    <div class="alert info small mt" style="margin-bottom:0"><b>Deadline</b>{{ r.due|default:"7 days after approval" }}. Unpaid requests are cancelled automatically.</div>
+  </div>
+</div>
+{% endblock %}

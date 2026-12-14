@@ -1,0 +1,12 @@
+{% extends "layout_app.html" %}{% load static %}
+{% block title %}Receipt{% endblock %}
+{% block content %}
+<div class="page-head no-print"><div><h1>Official receipt</h1><p>Keep this receipt for your records. Your request is now being processed.</p></div>
+  <div class="actions"><button class="btn" data-print>Print receipt</button><a class="btn outline" href="{% url 'request_detail' r.ref %}">Back to request</a></div></div>
+<div class="paper">
+  <div class="letterhead"><img src="{% static 'img/logo-512.png' %}" alt=""><small>DOCUTRACK &middot; {{ CONTACT.office }}</small><h2>Official Receipt</h2></div>
+  <dl class="kv"><dt>Receipt no.</dt><dd>{{ pay.receipt }}</dd><dt>Date paid</dt><dd>{{ pay.date }}</dd><dt>Received from</dt><dd>{{ r.who }} ({{ r.who_id }})</dd><dt>Reference no.</dt><dd>{{ r.ref }}</dd><dt>Document</dt><dd>{{ r.doc }}</dd><dt>Payment method</dt><dd>{{ pay.method }}</dd></dl>
+  <div class="mt"><div class="kv-row"><span>{{ r.doc }}</span><span>PHP {{ r.base_fee }}.00</span></div>{% if r.expedited %}<div class="kv-row"><span>Expedited fee</span><span>PHP {{ r.expedited_fee }}.00</span></div>{% endif %}<div class="kv-row total"><span>Total paid</span><span>PHP {{ pay.amount }}.00</span></div></div>
+  <div class="foot">This receipt was issued electronically by DOCUTRACK.</div>
+</div>
+{% endblock %}

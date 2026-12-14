@@ -1,0 +1,20 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<div style="text-align:center;">
+  <div style="font-family:Georgia,'Times New Roman',serif;font-size:25px;font-weight:bold;color:#7d1717;">Official receipt</div>
+  <div style="margin-top:8px;color:#78625d;font-size:14px;">Payment received. Keep this email for your records.</div>
+</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:24px;border-collapse:collapse;font-size:14px;">
+  <tr><td style="padding:8px 0;color:#78625d;">Receipt no.</td><td align="right" style="padding:8px 0;font-weight:bold;">{{ receipt }}</td></tr>
+  <tr><td style="padding:8px 0;color:#78625d;">Date paid</td><td align="right" style="padding:8px 0;font-weight:bold;">{{ paid_date }}</td></tr>
+  <tr><td style="padding:8px 0;color:#78625d;">Received from</td><td align="right" style="padding:8px 0;font-weight:bold;">{{ recipient_name }}{% if school_id %} ({{ school_id }}){% endif %}</td></tr>
+  <tr><td style="padding:8px 0;color:#78625d;">Reference no.</td><td align="right" style="padding:8px 0;font-weight:bold;">{{ request_ref }}</td></tr>
+  <tr><td style="padding:8px 0;color:#78625d;">Document</td><td align="right" style="padding:8px 0;font-weight:bold;">{{ document_name }}</td></tr>
+  <tr><td style="padding:8px 0;color:#78625d;">Payment method</td><td align="right" style="padding:8px 0;font-weight:bold;">{{ method }}</td></tr>
+</table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:18px;border-collapse:collapse;font-size:14px;">
+  <tr><td style="padding:10px 0;border-bottom:1px solid #eadfce;">{{ document_name }}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #eadfce;">PHP {{ base_fee }}.00</td></tr>
+  {% if expedited_fee %}<tr><td style="padding:10px 0;border-bottom:1px solid #eadfce;">Expedited fee</td><td align="right" style="padding:10px 0;border-bottom:1px solid #eadfce;">PHP {{ expedited_fee }}.00</td></tr>{% endif %}
+  <tr><td style="padding:14px 0;border-top:2px solid #a31313;font-size:16px;font-weight:bold;">Total paid</td><td align="right" style="padding:14px 0;border-top:2px solid #a31313;font-size:16px;font-weight:bold;color:#7d1717;">PHP {{ amount }}.00</td></tr>
+</table>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "layout_app.html" %}{% load portal_tags %}
+{% block title %}Request Submitted{% endblock %}
+{% block content %}
+<div class="submitted-card">
+  <div class="submitted-top">
+    <div class="submitted-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1>Request Submitted</h1>
+    <p class="muted">Your request is now waiting for the Registrar's review.</p>
+  </div>
+  <div class="submitted-body">
+    <div class="ref-box"><span class="ref-label">Reference number</span><span class="ref-code">{{ r.ref }}</span></div>
+    <p class="center">{% status_chip r.status %}</p>
+    <p class="small muted center">You will receive an email and an SMS when the status changes. Keep your reference number.</p>
+    <div class="actions"><a class="btn" href="{% url 'request_detail' r.ref %}">Track this request</a><a class="btn outline" href="{% url 'student_dashboard' %}">Back to dashboard</a></div>
+  </div>
+</div>
+{% endblock %}

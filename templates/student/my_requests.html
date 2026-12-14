@@ -1,0 +1,26 @@
+{% extends "layout_app.html" %}{% load portal_tags %}
+{% block title %}My Requests{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My Requests</h1><p>Your past and ongoing requests.</p></div><div class="actions"><a class="btn" href="{% url 'new_request' %}">+ New Request</a></div></div>
+<div class="card">
+  <div class="tabs" data-tabs="#req-table">
+    <button class="active" data-filter="all">All</button><button data-filter="active">Active</button><button data-filter="Released">Released</button><button data-filter="Cancelled">Cancelled</button>
+  </div>
+  <div class="filters"><div class="field" style="flex:1"><input type="search" id="search" placeholder="Search by reference or document" aria-label="Search"></div></div>
+  <div class="table-wrap"><table class="table table-cards" id="req-table">
+    <thead><tr><th>Reference</th><th>Document</th><th>Purpose</th><th>Filed</th><th>Status</th><th class="num">Fee</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr data-status="{{ r.status }}">
+        <td data-label="Reference"><a class="ref" href="{% url 'request_detail' r.ref %}">{{ r.ref }}</a></td>
+        <td data-label="Document">{{ r.doc }}{% if r.expedited %}<span class="tag">Expedited</span>{% endif %}</td>
+        <td data-label="Purpose">{{ r.purpose }}</td><td data-label="Filed">{{ r.filed }}</td>
+        <td data-label="Status">{% status_chip r.status %}</td>
+        <td data-label="Fee" class="num">PHP {{ r.fee }}.00</td>
+        <td data-label=""><a class="btn outline sm" href="{% url 'request_detail' r.ref %}">View</a></td>
+      </tr>
+    {% endfor %}
+      <tr id="emptyRow" {% if rows %}style="display:none"{% endif %}><td colspan="7" class="empty">{% if rows %}No requests found.{% else %}You have no requests yet.{% endif %}</td></tr>
+    </tbody></table></div>
+</div>
+{% endblock %}

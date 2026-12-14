@@ -1,0 +1,21 @@
+{% extends "layout_app.html" %}
+{% block title %}Upload Requirements{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'my_requests' %}">My Requests</a> / <a href="{% url 'request_detail' r.ref %}">{{ r.ref }}</a> / Upload</div>
+<div class="page-head"><div><h1>Upload additional requirements</h1><p>{{ r.doc }} &middot; {{ r.ref }}</p></div></div>
+<div class="grid g-main">
+  <div class="card">
+    <div class="alert warn"><b>Registrar's comment</b>{{ r.remarks|default:"Please upload the missing requirement." }}</div>
+    {% if error %}<div class="alert danger" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" enctype="multipart/form-data" data-uploadform>{% csrf_token %}
+      {% for q in wanted %}
+      <div class="upload"><div><div class="name">{{ q }}</div><div class="fname" id="fn{{ forloop.counter0 }}"></div><div class="ferr" id="fe{{ forloop.counter0 }}"></div></div><label class="btn outline sm" for="f{{ forloop.counter0 }}">Choose file</label><input type="file" id="f{{ forloop.counter0 }}" name="req_{{ forloop.counter0 }}" data-fn="fn{{ forloop.counter0 }}" data-fe="fe{{ forloop.counter0 }}" accept=".pdf,.jpg,.jpeg,.png" required></div>
+      {% endfor %}
+      <p class="small muted">Accepted files: PDF, JPG or PNG, up to 5 MB each.</p>
+      <div class="field"><label for="note">Note to the Registrar (optional)</label><textarea id="note" name="note" maxlength="300"></textarea></div>
+      <div class="actions"><button class="btn" type="submit">Send to Registrar</button><a class="btn outline" href="{% url 'request_detail' r.ref %}">Cancel</a></div>
+    </form>
+  </div>
+  <div class="card" style="align-self:start"><h3>What happens next</h3><p class="small">After you upload, the request returns to <strong>Pending</strong> and the Registrar reviews it again.</p></div>
+</div>
+{% endblock %}

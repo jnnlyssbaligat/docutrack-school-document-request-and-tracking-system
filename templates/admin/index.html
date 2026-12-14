@@ -1,0 +1,119 @@
+{% extends "admin/index.html" %}
+{% load i18n log %}
+
+{% block coltype %}colM{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+<div id="content-main" class="dt-dashboard">
+  <section class="dt-dashboard-hero">
+    <div>
+      <p class="dt-eyebrow">DocuTrack · Administration</p>
+      <h1>Operations overview</h1>
+      <p>Welcome back, {{ user.get_short_name|default:user.username }}. Keep requests, people, and document services moving from one place.</p>
+    </div>
+    <a class="dt-hero-link" href="{% url 'landing' %}">View public portal <span aria-hidden="true">↗</span></a>
+  </section>
+
+  {% if admin_metrics %}
+  <section class="dt-dashboard-section" aria-labelledby="dt-summary-title">
+    <div class="dt-section-heading">
+      <div>
+        <p class="dt-eyebrow">At a glance</p>
+        <h2 id="dt-summary-title">Portal summary</h2>
+      </div>
+      <span class="dt-section-caption">Live counts</span>
+    </div>
+    <div class="dt-metrics">
+      {% for metric in admin_metrics %}
+      <article class="dt-metric-card">
+        <span class="dt-metric-label">{{ metric.label }}</span>
+        <strong>{{ metric.value }}</strong>
+        <span class="dt-metric-note">{{ metric.note }}</span>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if admin_shortcuts %}
+  <section class="dt-dashboard-section" aria-labelledby="dt-shortcuts-title">
+    <div class="dt-section-heading">
+      <div>
+        <p class="dt-eyebrow">Your workspace</p>
+        <h2 id="dt-shortcuts-title">Quick access</h2>
+      </div>
+      <span class="dt-section-caption">Choose an area to manage</span>
+    </div>
+    <div class="dt-shortcuts">
+      {% for shortcut in admin_shortcuts %}
+      <a class="dt-shortcut-card" href="{{ shortcut.url }}">
+        <span class="dt-shortcut-icon" aria-hidden="true">{{ shortcut.icon }}</span>
+        <span class="dt-shortcut-copy">
+          <strong>{{ shortcut.label }}</strong>
+          <span>{{ shortcut.description }}</span>
+        </span>
+        <span class="dt-shortcut-arrow" aria-hidden="true">→</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if app_list %}
+  <section class="dt-dashboard-section dt-admin-areas" aria-labelledby="dt-areas-title">
+    <div class="dt-section-heading">
+      <div>
+        <p class="dt-eyebrow">Full directory</p>
+        <h2 id="dt-areas-title">All admin areas</h2>
+      </div>
+      <span class="dt-section-caption">Browse every available model</span>
+    </div>
+    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+  </section>
+  {% else %}
+  <div class="dt-empty-state">Your account does not currently have permission to manage any admin areas.</div>
+  {% endif %}
+
+  {% get_admin_log 8 as dashboard_admin_log for_user user %}
+  <section class="dt-dashboard-section dt-recent-activity" aria-labelledby="dt-activity-title">
+    <div class="dt-section-heading">
+      <div>
+        <p class="dt-eyebrow">Audit trail</p>
+        <h2 id="dt-activity-title">Your recent activity</h2>
+      </div>
+      <span class="dt-section-caption">Latest changes made in the admin</span>
+    </div>
+    {% if dashboard_admin_log %}
+    <div class="dt-activity-list">
+      {% for entry in dashboard_admin_log %}
+      <article class="dt-activity-item">
+        <span class="dt-activity-mark {% if entry.is_addition %}is-add{% elif entry.is_deletion %}is-delete{% else %}is-change{% endif %}" aria-hidden="true">
+          {% if entry.is_addition %}+{% elif entry.is_deletion %}−{% else %}·{% endif %}
+        </span>
+        <div class="dt-activity-copy">
+          <strong>
+            {% if entry.is_deletion or not entry.get_admin_url %}
+              {{ entry.object_repr }}
+            {% else %}
+              <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+            {% endif %}
+          </strong>
+          <span>
+            {% if entry.content_type %}{{ entry.content_type.name|capfirst }}{% else %}Admin record{% endif %}
+            · {{ entry.action_time|date:"M j, H:i" }}
+          </span>
+        </div>
+        <span class="dt-activity-kind">
+          {% if entry.is_addition %}Added{% elif entry.is_deletion %}Deleted{% else %}Updated{% endif %}
+        </span>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="dt-empty-state">Your recent admin changes will appear here.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

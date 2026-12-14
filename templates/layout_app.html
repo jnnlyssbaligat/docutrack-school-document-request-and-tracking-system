@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load static portal_tags %}
+{% block body %}
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Open menu">&#9776;</button>
+<a class="brand" href="{{ HOME_URL }}"><img src="{% static 'img/logo-512.png' %}" alt=""><div><b>{{ SYSTEM_NAME }}</b></div></a>  <div class="grow"></div>
+  <div class="usermenu">
+    <button type="button" data-dropdown="#user-dd" aria-haspopup="true">
+      <span class="avatar">{{ ME.name|initial }}</span>
+      <span class="who">{{ ME.name }}<small>{% if ROLE == 'student' %}{{ ME.kind }} | {{ ME.school_id }}{% else %}Registrar Staff{% endif %}</small></span>
+    </button>
+    <div class="dropdown" id="user-dd">
+      {% if ROLE == 'student' %}<a href="{% url 'profile' %}">My Profile</a>{% endif %}
+      <a href="{% url 'password_change' %}">Change Password</a>
+      {% if ROLE == 'student' %}<a href="{% url 'help' %}">Help / FAQ</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log Out</button></form>
+    </div>
+  </div>
+</header>
+<div class="shell" data-realtime-role="{{ ROLE }}" data-realtime-page="{{ request.resolver_match.url_name|default:'' }}" data-realtime-ref="{{ r.ref|default:'' }}">
+  <nav class="sidebar" aria-label="Sidebar">
+    {% if ROLE == 'student' %}
+      <a class="{% if request.path == '/student/' %}active{% endif %}" href="{% url 'student_dashboard' %}"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/><path d="M9 21v-7h6v7"/></svg>Dashboard</a>
+      <a class="{% active '/student/new' %}" href="{% url 'new_request' %}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Request</a>
+      <a class="{% active '/student/requests' %}" href="{% url 'my_requests' %}"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>My Requests</a>
+      <a class="{% active '/student/payments' %}" href="{% url 'payments' %}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Payments and Receipts</a>
+      <h4>Support</h4>
+      <a class="{% active '/help' %}" href="{% url 'help' %}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.7-2.5 2-2.5 3.5M12 17h.01"/></svg>Help / FAQ</a>
+      <a class="{% active '/student/profile' %}" href="{% url 'profile' %}"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</a>
+    {% else %}
+      <a class="{% if request.path == '/registrar/' %}active{% endif %}" href="{% url 'registrar_dashboard' %}"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/><path d="M9 21v-7h6v7"/></svg>Dashboard</a>
+      <a class="{% active '/registrar/queue' %}" href="{% url 'queue' %}"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Request Queue</a>
+      <a class="{% active '/registrar/release' %}" href="{% url 'release_desk' %}"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>Release Desk</a>
+      <a class="{% active '/registrar/payments' %}" href="{% url 'registrar_payments' %}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Payment Records</a>
+    {% endif %}
+  </nav>
+  <main class="main" id="main">
+    {% include "partials/flash.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}{{ block.super }}<script src="{% static 'js/realtime.js' %}" defer></script>{% endblock %}

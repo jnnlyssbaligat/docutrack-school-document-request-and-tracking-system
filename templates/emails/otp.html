@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<div style="font-size:15px;line-height:1.7;">Hello {{ recipient_name }},</div>
+<div style="padding-top:8px;color:#554642;font-size:14px;line-height:1.7;">Use this one-time code to continue changing your password:</div>
+<div style="margin:22px 0;padding:18px;background:#fff8ee;border:1px solid #eadfce;text-align:center;color:#7d1717;font-size:30px;font-weight:bold;letter-spacing:8px;">{{ code }}</div>
+<div style="color:#554642;font-size:14px;line-height:1.7;">This code expires in {{ expiry_minutes }} minutes and can only be used once. If you did not request a password change, you can ignore this message.</div>
+{% endblock %}

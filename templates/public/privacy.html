@@ -1,0 +1,21 @@
+{% extends LAYOUT %}
+{% block title %}Privacy Notice{% endblock %}
+{% block content %}
+<div {% if not ME %}class="public-main"{% endif %} style="max-width:860px">
+  {% include "partials/back.html" %}
+  <div class="card">
+  <h1>Privacy Notice</h1>
+  <p class="muted">How {{ SYSTEM_NAME }} handles your personal information.</p>
+  <h3>What we collect</h3>
+  <p>Only what is needed to process a document request: your name, school ID, email address, mobile number, program or level, the purpose of the request, and the files you upload as requirements.</p>
+  <h3>Why we collect it</h3>
+  <p>To process your request, to send you status updates by email and SMS, to issue receipts and claim slips, and to keep a record of staff actions for accountability.</p>
+  <h3>Who can see it</h3>
+  <p>Only you and the authorized Registrar staff of your own institution. Records are kept separate for each institution and are not shared with others.</p>
+  <h3>How we protect it</h3>
+  <p>Passwords are stored in hashed form, pages require login, access depends on your role, and email and SMS messages contain only your reference number, the status and a short instruction.</p>
+  <h3>Your rights</h3>
+  <p>Under the Data Privacy Act of 2012 (Republic Act No. 10173), you may ask to access or correct your data. Please contact the {{ CONTACT.office }} of {{ INSTITUTION_NAME }} at <a href="mailto:{{ CONTACT.email }}">{{ CONTACT.email }}</a>.</p>
+  </div>
+</div>
+{% endblock %}

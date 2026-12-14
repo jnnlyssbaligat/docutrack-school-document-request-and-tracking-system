@@ -1,0 +1,32 @@
+{% extends "layout_app.html" %}{% load portal_tags %}
+{% block title %}Request Queue{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Request Queue</h1><p>All requests of your institution. Filter by status, document type or search.</p></div></div>
+<div class="card">
+  <div class="tabs" data-tabs="#q-table">
+    <button class="active" data-filter="all">All <span class="count">({{ rows|length }})</span></button>
+    <button data-filter="Pending">Pending <span class="count">({{ counts.Pending|default:0 }})</span></button>
+    <button data-filter="Needs Additional Requirements">Needs Additional Req. <span class="count">({{ counts|get_item:"Needs Additional Requirements" }})</span></button>
+    <button data-filter="To Pay">To Pay <span class="count">({{ counts|get_item:"To Pay" }})</span></button>
+    <button data-filter="Processing">Processing <span class="count">({{ counts.Processing|default:0 }})</span></button>
+    <button data-filter="Ready for Release">Ready <span class="count">({{ counts|get_item:"Ready for Release" }})</span></button>
+    <button data-filter="Released">Released <span class="count">({{ counts.Released|default:0 }})</span></button>
+    <button data-filter="Cancelled">Cancelled <span class="count">({{ counts.Cancelled|default:0 }})</span></button>
+  </div>
+  <div class="filters">
+    <div class="field" style="flex:2"><input type="search" id="search" placeholder="Search reference, name or school ID" aria-label="Search"></div>
+    <div class="field"><select id="filterDoc" aria-label="Document type"><option value="">All documents</option>{% for d in documents %}<option>{{ d.name }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="table-wrap"><table class="table table-cards" id="q-table">
+    <thead><tr><th>Reference</th><th>Requester</th><th>Document</th><th>Filed</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr data-status="{{ r.status }}" data-doc="{{ r.doc }}">
+        <td data-label="Reference"><a class="ref" href="{% url 'review' r.ref %}">{{ r.ref }}</a></td>
+        <td data-label="Requester">{{ r.who }}<span class="tag">{{ r.kind }}</span><br><span class="small muted">{{ r.who_id }}</span></td>
+        <td data-label="Document">{{ r.doc }}{% if r.expedited %}<span class="tag">Expedited</span>{% endif %}</td>
+        <td data-label="Filed">{{ r.filed }}</td><td data-label="Status">{% status_chip r.status %}</td>
+        <td><a class="btn outline sm" href="{% url 'review' r.ref %}">Open</a></td></tr>{% endfor %}
+      <tr id="emptyRow" style="display:none"><td colspan="6" class="empty">No requests match your filters.</td></tr>
+    </tbody></table></div>
+</div>
+{% endblock %}

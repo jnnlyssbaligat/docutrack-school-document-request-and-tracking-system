@@ -1,0 +1,67 @@
+{% extends "layout_app.html" %}
+{% block title %}New Request{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'student_dashboard' %}">Dashboard</a> / New Request</div>
+<div class="page-head"><div><h1>New Request</h1><p>No payment is needed now. You pay after the Registrar approves your request.</p></div></div>
+{% if error %}<div class="alert danger" role="alert"><b>We could not submit your request</b>{{ error }}</div>{% endif %}
+<div data-wizard>
+  <div class="steps"><div>Select document</div><div>Details</div><div>Requirements</div><div>Review and submit</div></div>
+  <form method="post" id="req-form" enctype="multipart/form-data">{% csrf_token %}
+    <div class="wizard-step active card">
+      <h2>1. Select the document you need</h2>
+      <div class="doc-grid">
+      {% for d in doc_types %}
+      <label class="doc-option"><div class="top"><span><input type="radio" name="doc" value="{{ d.id }}" data-name="{{ d.name }}" {% if form.doc == d.id|stringformat:"s" %}checked{% endif %}>{{ d.name }}</span><span>PHP {{ d.fee }}.00</span></div><div class="sub">{{ d.desc }} Usual processing: {{ d.days }} working days.</div></label>
+      {% endfor %}
+      </div>
+      <div class="error-text" id="doc-error" hidden>Please select a document.</div>
+      <div class="actions mt"><button type="button" class="btn" data-next>Next</button></div>
+    </div>
+
+    <div class="wizard-step card">
+      <h2>2. Request details</h2>
+      <div class="form-grid">
+        <div class="field"><label>Requester</label><input type="text" value="{{ ME.name }} ({{ ME.school_id }})" readonly></div>
+        <div class="field"><label>Mobile number for SMS</label><input type="text" value="{{ ME.mobile }}" readonly><div class="hint">Update this number from your <a href="{% url 'profile' %}">profile</a>.</div></div>
+      </div>
+      <div class="field"><label for="purpose">Purpose of the request <span class="req">*</span></label><input type="text" id="purpose" name="purpose" maxlength="120" value="{{ form.purpose }}" placeholder="Example: Employment, scholarship, transfer">
+        <div class="error-text" id="purpose-error" hidden>Please state the purpose.</div></div>
+      {% if ME.kind == "Alumni" %}
+      <div class="form-grid">
+        <div class="field"><label for="lsy">Last school year attended</label><input type="text" id="lsy" name="last_school_year" value="{{ ME.last_school_year }}" placeholder="Example: 2022-2023"></div>
+        <div class="field"><label for="prog">Program</label><input type="text" id="prog" name="program" value="{{ ME.program }}" placeholder="Example: BSIT"></div>
+      </div>
+      {% endif %}
+      <label class="check"><input type="checkbox" id="expedited" name="expedited" {% if form.expedited %}checked{% endif %}><span>Expedited request <span class="muted">(adds PHP <span id="exp-fee">--</span> and is paid after approval)</span></span></label>
+      <div class="actions mt"><button type="button" class="btn outline" data-prev>Back</button><button type="button" class="btn" data-next>Next</button></div>
+    </div>
+
+    <div class="wizard-step card">
+      <h2>3. Requirements checklist</h2>
+      <p class="muted">Upload each requirement. Accepted files: PDF, JPG or PNG, up to 5 MB each.</p>
+      <div class="alert info small" id="fee-note-box"><b>Fees</b><span id="fee-note">Select a document first.</span></div>
+      <div id="req-list"></div>
+      <div class="error-text" id="files-error" hidden>Please upload every requirement before continuing.</div>
+      <div class="actions mt"><button type="button" class="btn outline" data-prev>Back</button><button type="button" class="btn" data-next>Next</button></div>
+    </div>
+
+    <div class="wizard-step card">
+      <h2>4. Review and submit</h2>
+      <dl class="kv mb"><dt>Document</dt><dd id="rv-doc">-</dd><dt>Purpose</dt><dd id="rv-purpose">-</dd><dt>Expedited</dt><dd id="rv-exp">-</dd><dt>Requirements</dt><dd id="rv-files">-</dd><dt>Fee (paid after approval)</dt><dd id="rv-fee">-</dd></dl>
+      <div class="alert info small"><b>What happens next</b>Your request will be <em>Pending</em> until the Registrar reviews it. If approved, its status becomes <em>To Pay</em> and you have 7 days to pay.</div>
+      <label class="check"><input type="checkbox" required><span>I confirm that the information and files I submitted are correct.</span></label>
+      <div class="actions mt"><button type="button" class="btn outline" data-prev>Back</button><button type="submit" class="btn" id="submit-btn">Submit request</button></div>
+    </div>
+  </form>
+
+  <div class="modal-bg" id="dup-modal" role="dialog" aria-modal="true" aria-labelledby="dup-t"><div class="modal">
+    <header><h3 id="dup-t">You may already have a similar request</h3></header>
+    <div class="body"><p>We found an active request for the same document:</p>
+      <div class="preview-box"><b>Existing request</b><span id="dup-info"></span></div>
+      <p class="small muted">Submit a new one only if you really need another copy.</p></div>
+    <footer><button type="button" class="btn outline" data-close>Go back</button><button type="button" class="btn" id="dup-continue">Submit anyway</button></footer>
+  </div></div>
+</div>
+{{ doc_types|json_script:"docs-data" }}
+{{ similar|json_script:"similar-data" }}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "layout_app.html" %}{% load portal_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Welcome, {{ ME.name }}</h1><p>Here is the current state of your document requests.</p></div>
+  <div class="actions"><a class="btn" href="{% url 'new_request' %}">+ New Request</a></div></div>
+
+{% for r in attention %}<div class="alert warn"><b>Action needed: {{ r.doc }} ({{ r.ref }})</b>{{ r.remarks }} <a href="{% url 'upload_more' r.ref %}">Upload requirements</a></div>{% endfor %}
+{% for r in to_pay %}<div class="alert info"><b>Payment due: {{ r.doc }} ({{ r.ref }})</b>Pay PHP {{ r.fee }}.00 by {{ r.due }}. <strong>{{ r.days_left }} day{{ r.days_left|pluralize }} left</strong>; unpaid requests are cancelled automatically. <a href="{% url 'payment' r.ref %}">Pay now</a></div>{% endfor %}
+{% for r in ready %}<div class="alert ok"><b>Ready for release: {{ r.doc }} ({{ r.ref }})</b>Present your claim slip and a valid ID at the Registrar's Office. <a href="{% url 'claim_slip' r.ref %}">View claim slip</a></div>{% endfor %}
+
+<div class="grid g4 keep2 mb">
+  <a class="stat s-pending" href="{% url 'my_requests' %}"><b>{{ counts.Pending|default:0 }}</b><span>Pending review</span></a>
+  <a class="stat s-topay" href="{% url 'my_requests' %}"><b>{{ counts|get_item:"To Pay" }}</b><span>To Pay</span></a>
+  <a class="stat s-processing" href="{% url 'my_requests' %}"><b>{{ counts.Processing|default:0 }}</b><span>Processing</span></a>
+  <a class="stat s-ready" href="{% url 'my_requests' %}"><b>{{ counts|get_item:"Ready for Release" }}</b><span>Ready for release</span></a>
+</div>
+
+<div class="grid g-main">
+  <div class="card">
+    <div class="card-head"><h2>Recent requests</h2>{% if total %}<a class="btn outline sm" href="{% url 'my_requests' %}">View all</a>{% endif %}</div>
+    {% if recent %}
+    <div class="table-wrap"><table class="table table-cards">
+      <thead><tr><th>Reference</th><th>Document</th><th>Filed</th><th>Status</th></tr></thead>
+      <tbody>{% for r in recent %}
+        <tr><td data-label="Reference"><a class="ref" href="{% url 'request_detail' r.ref %}">{{ r.ref }}</a></td><td data-label="Document">{{ r.doc }}</td><td data-label="Filed">{{ r.filed }}</td><td data-label="Status">{% status_chip r.status %}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}
+      <div class="empty"><p>You have not filed a request yet.</p><a class="btn" href="{% url 'new_request' %}">File your first request</a></div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Quick guide</h2>
+    <ol class="list-check">
+      <li>Submit a request and upload the requirements.</li>
+      <li>Wait for the Registrar to approve it.</li>
+      <li>Pay within 7 days of approval.</li>
+      <li>Claim the document with your claim slip.</li>
+    </ol>
+    <p class="small muted mt">You get an email and an SMS each time the status changes.</p>
+    <a class="btn outline block" href="{% url 'help' %}">Read the FAQ</a>
+  </div>
+</div>
+{% endblock %}
